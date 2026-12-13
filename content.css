@@ -1,0 +1,23 @@
+html[data-anime-ambient-light-active] body::before,
+html[data-anime-ambient-light-active] body::after {
+  display: none !important;
+}
+
+html[data-anime-ambient-light-active] body.ct-cinema .ct-lecteur {
+  box-shadow: none !important;
+}
+
+html[data-anime-ambient-light-active] body.ct-cinema::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  pointer-events: none !important;
+  background-image: inherit !important;
+  background-color: inherit !important;
+  background-position: inherit !important;
+  background-size: inherit !important;
+  background-repeat: inherit !important;
+  background-attachment: fixed !important;
+}
