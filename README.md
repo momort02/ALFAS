@@ -4,6 +4,7 @@ Une extension Chrome Manifest V3 qui remplace le fond de la page Anime-Sama et d
 
 Elle retire aussi automatiquement les conteneurs publicitaires `#bannRight`, `#bannLeft` et `#blocBottom` de la page Anime-Sama.
 Quand l’effet est actif, elle désactive les calques de fond fixes du site. En mode cinéma, le pseudo-fond de `body` reprend l’image ambilight sur tout l’écran derrière le lecteur, à la place de l’ombre noire.
+Un bouton **Ambilight** est ajouté à côté de **Cinéma** : il active l’effet, conserve la taille actuelle du lecteur et le centre dans l’écran, puis masque le reste du site pour ne laisser que le lecteur et le fond. Le bouton reste accessible pour quitter ce mode.
 
 ## Installation dans Chrome
 

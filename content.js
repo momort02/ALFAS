@@ -54,8 +54,17 @@
     let lastError = "";
     let lastFrameTime = 0;
     const ambientAttribute = "data-anime-ambient-light-active";
+    const immersiveAttribute = "data-anime-ambient-light-immersive";
+    const modeButtonId = "anime-ambient-light-mode";
+    const immersiveSizeProperties = [
+      "--anime-ambient-player-width",
+      "--anime-ambient-player-height"
+    ];
     let previousAmbientAttribute = null;
     let ambientAttributeCaptured = false;
+    let immersiveMode = false;
+    let immersivePlayer = null;
+    let savedImmersivePlayerStyles = null;
     const adContainerSelector = "#bannRight, #bannLeft, #blocBottom";
 
     function removeAdContainers() {
@@ -79,8 +88,8 @@
     let savedPlayerContainer = null;
     let savedPlayerContainerStyles = null;
 
-    function saveStyles(element) {
-      return properties.map(property => ({
+    function saveStyles(element, styleProperties = properties) {
+      return styleProperties.map(property => ({
         property,
         value: element.style.getPropertyValue(property),
         priority: element.style.getPropertyPriority(property)
@@ -126,6 +135,88 @@
 
       previousAmbientAttribute = null;
       ambientAttributeCaptured = false;
+    }
+
+    function setImmersiveMode(active) {
+      immersiveMode = Boolean(active);
+      const button = document.getElementById(modeButtonId);
+      const cinemaButton = document.getElementById("ctCinema");
+
+      if (immersiveMode) {
+        const player = document.querySelector(".ct-lecteur");
+        if (player && !immersivePlayer) {
+          immersivePlayer = player;
+          savedImmersivePlayerStyles = saveStyles(
+            player,
+            immersiveSizeProperties
+          );
+          const rect = player.getBoundingClientRect();
+          player.style.setProperty(
+            immersiveSizeProperties[0],
+            `${rect.width}px`
+          );
+          player.style.setProperty(
+            immersiveSizeProperties[1],
+            `${rect.height}px`
+          );
+        }
+
+        document.documentElement.setAttribute(immersiveAttribute, "");
+        if (button && button.parentElement !== document.body) {
+          document.body.appendChild(button);
+        }
+      } else {
+        document.documentElement.removeAttribute(immersiveAttribute);
+        restoreStyles(immersivePlayer, savedImmersivePlayerStyles);
+        immersivePlayer = null;
+        savedImmersivePlayerStyles = null;
+        if (button && cinemaButton) {
+          cinemaButton.insertAdjacentElement("afterend", button);
+        }
+      }
+
+      if (button) {
+        button.setAttribute("aria-pressed", String(immersiveMode));
+        button.title = immersiveMode
+          ? "Quitter le mode Ambilight"
+          : "Afficher seulement le lecteur et l’ambilight";
+        const label = button.querySelector("span");
+        if (label) {
+          label.textContent = immersiveMode ? "Quitter" : "Ambilight";
+        }
+      }
+    }
+
+    function toggleImmersiveMode() {
+      if (!immersiveMode && !enabled) {
+        enabled = true;
+        lastError = "";
+        lastFrameTime = 0;
+        sendToPlayerFrames({
+          type: "set-enabled",
+          enabled: true
+        });
+      }
+
+      setImmersiveMode(!immersiveMode);
+    }
+
+    function installAmbilightButton() {
+      const cinemaButton = document.getElementById("ctCinema");
+      if (!cinemaButton || document.getElementById(modeButtonId)) return;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.id = modeButtonId;
+      button.className = cinemaButton.className;
+      button.setAttribute("aria-pressed", "false");
+      button.title = "Afficher seulement le lecteur et l’ambilight";
+
+      const label = document.createElement("span");
+      label.textContent = "Ambilight";
+      button.appendChild(label);
+      button.addEventListener("click", toggleImmersiveMode);
+      cinemaButton.insertAdjacentElement("afterend", button);
     }
 
     function prepareStyles() {
@@ -294,6 +385,7 @@
               enabled: false
             });
 
+            setImmersiveMode(false);
             restoreBackground();
           }
 
@@ -334,6 +426,7 @@
     // Observe les iframes ajoutées après le chargement.
     const observer = new MutationObserver(() => {
       removeAdContainers();
+      installAmbilightButton();
 
       if (enabled) {
         sendToPlayerFrames({
@@ -348,6 +441,7 @@
       subtree: true
     });
 
+    installAmbilightButton();
     removeAdContainers();
 
     console.log("Anime Ambient Light : page principale prête.");

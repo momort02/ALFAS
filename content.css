@@ -21,3 +21,43 @@ html[data-anime-ambient-light-active] body.ct-cinema::before {
   background-repeat: inherit !important;
   background-attachment: fixed !important;
 }
+
+html[data-anime-ambient-light-immersive],
+html[data-anime-ambient-light-immersive] body {
+  overflow: hidden !important;
+}
+
+html[data-anime-ambient-light-immersive] body * {
+  visibility: hidden !important;
+}
+
+html[data-anime-ambient-light-immersive] body .ct-lecteur,
+html[data-anime-ambient-light-immersive] body .ct-lecteur * {
+  visibility: visible !important;
+}
+
+html[data-anime-ambient-light-immersive] body .ct-lecteur {
+  position: fixed !important;
+  z-index: 1001 !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: var(--anime-ambient-player-width, auto) !important;
+  height: var(--anime-ambient-player-height, auto) !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+html[data-anime-ambient-light-immersive] body .ct-lecteur > iframe {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+}
+
+html[data-anime-ambient-light-immersive] #anime-ambient-light-mode {
+  position: fixed !important;
+  top: 1rem !important;
+  right: 1rem !important;
+  z-index: 1002 !important;
+  visibility: visible !important;
+}

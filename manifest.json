@@ -4,11 +4,21 @@
   "version": "1.2.0",
   "description": "Effet Ambilight dynamique pour les vidéos Anime-Sama et JW Player.",
   "permissions": ["storage", "tabs", "webNavigation"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "background": {
     "service_worker": "service-worker.js"
   },
   "action": {
     "default_title": "Anime-Sama Ambilight",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    },
     "default_popup": "popup.html"
   },
   "content_scripts": [
